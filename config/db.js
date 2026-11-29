@@ -10,13 +10,8 @@ y lo soltas para que otro lo use.
 const { Pool } = require('pg');
 
 // Creamos un objeto pool que sirve para manejar conexiones a la base de datos(Administrador de conexiones).
-const pool = new Pool({
-    user: 'postgres',         // Usuario del backend para poder ingresar a la base de datos.(Credencial)
-    host: 'localhost',          // Direccion de donde esta la base de datos.
-    database: 'Cursos_db',      // Nombre de la base de datos.
-    password: '111222',    // Contrasenha del backend para poder usar la base de datos.(Pin de la Credencial)
-    port: 5432,                 // El canal de conexion de la base de datos.
-});
+// pg utiliza las variables PGUSER, PGHOST, PGDATABASE, PGPASSWORD y PGPORT.
+const pool = new Pool();
 
 // Exportamos
 module.exports = pool
