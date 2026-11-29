@@ -2,14 +2,15 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Challenge CRUD</title>
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
     <h1><%= titulo %></h1>
     <form action="/temas/crear" method="POST">
-        <input type="text" name="nombreDelTema" placeholder="Escribí un tema nuevo" required>
-        <input type="url" name="enlaceDelTema" placeholder="https://ejemplo.com" required>
+        <input type="text" name="nombreDelTema" maxlength="255" aria-label="Nombre del tema" placeholder="Escribí un tema nuevo" required>
+        <input type="url" name="enlaceDelTema" aria-label="Enlace del tema" placeholder="https://ejemplo.com" required>
         <button type="submit">Agregar Tema</button>
     </form>
     <hr>
@@ -22,14 +23,18 @@
                 <% } else if (indice === 2) { %> 🥉
                 <% } else { %> <%= indice + 1 %> <% } %>
             </span>
-            <a href="<%= t.enlace %>" target="_blank">
+            <% if (enlaceValido(t.enlace)) { %>
+                <a href="<%= t.enlace %>" target="_blank" rel="noopener noreferrer">
+                    <strong><%= t.titulo %></strong>
+                </a>
+            <% } else { %>
                 <strong><%= t.titulo %></strong>
-            </a>
+            <% } %>
             <span class="votos-tag">🔥 <%= t.votos %> votos</span>
             <div class="acciones">
-                <a href="/temas/votar/<%= t.id %>"><button>👍</button></a>
-                <a href="/temas/editar/<%= t.id %>"><button class="btn-editar">✏️</button></a>
-                <a href="/temas/eliminar/<%= t.id %>"><button class="btn-borrar">🗑</button></a>
+                <form action="/temas/votar/<%= t.id %>" method="POST"><button type="submit" aria-label="Votar tema">👍</button></form>
+                <a href="/temas/editar/<%= t.id %>" class="btn-editar" aria-label="Editar tema">✏️</a>
+                <form action="/temas/eliminar/<%= t.id %>" method="POST"><button type="submit" class="btn-borrar" aria-label="Eliminar tema">🗑</button></form>
             </div>
         </li>
         <% }); %>

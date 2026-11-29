@@ -1,56 +1,134 @@
-# Ranking de Temas: Sistema de Votación (MVC Pattern)
+# CRUDJS | Ranking de temas
 
-Este proyecto es una aplicación web dinámica construida con **Node.js** y **Express**, que implementa un **CRUD completo** para la gestión y votación de temas de aprendizaje. La arquitectura sigue estrictamente el patrón **Modelo-Vista-Controlador (MVC)** y utiliza **PostgreSQL** como motor de base de datos persistente. El propósito del proyecto es demostrar el dominio en la estructuración de aplicaciones escalables, separando las responsabilidades de cada componente para facilitar el **mantenimiento** y el **trabajo en equipo**.
+Proyecto académico desarrollado con Node.js, Express, EJS y PostgreSQL. Permite gestionar temas de aprendizaje, compartir enlaces a recursos y ordenar los temas por cantidad de votos.
 
-## 🎯 Propósito del Proyecto
-Demostrar el dominio en la estructuración de aplicaciones escalables, separando las responsabilidades de cada componente para facilitar el **mantenimiento** y el **trabajo en equipo**.
+## Funcionalidades
 
-## 🛠️ Stack Tecnológico
-- **Backend:** Node.js con Express  
-- **Base de Datos:** PostgreSQL (usando pg pool para gestión de conexiones)  
-- **Frontend:** EJS (Embedded JavaScript templates) para renderizado dinámico del lado del servidor  
-- **Estilos:** CSS3 personalizado con un diseño moderno y responsivo  
+- Crear, listar, editar y eliminar temas.
+- Votar por un tema y consultar el ranking ordenado por votos.
+- Mostrar medallas en los tres primeros puestos.
+- Validar títulos, enlaces HTTP/HTTPS e identificadores en el servidor.
 
-## 🏛️ Estructura del Proyecto (MVC)
-- **models/**: Lógica de acceso a datos. Contiene las consultas SQL (`pool.query`) para interactuar con PostgreSQL  
-- **controllers/**: Gestiona las peticiones de las rutas, llama a los modelos correspondientes y decide qué vista renderizar  
-- **views/**: Plantillas EJS que generan el HTML dinámico basándose en los datos enviados por el controlador  
-- **routes/**: Define los Endpoints y los conecta con sus respectivos controladores  
-- **config/**: Configuración centralizada del Pool de conexiones a la base de datos  
-- **public/**: Recursos estáticos (CSS, imágenes) accesibles para el cliente  
+## Tecnologías y arquitectura
 
-## ✨ Funcionalidades Destacadas
-- **Ranking Dinámico:** Los temas se ordenan automáticamente por cantidad de votos (`ORDER BY votos DESC`), otorgando medallas 🥇🥈🥉 a los tres primeros puestos  
-- **CRUD Completo:**  
-  - **Create:** Agregar nuevos temas con validación de URL  
-  - **Read:** Listado de temas en tiempo real desde la base de datos  
-  - **Update:** Edición de títulos y enlaces existentes  
-  - **Delete:** Eliminación segura de registros por ID  
-- **Sistema de Votación:** Implementación de actualización incremental (`UPDATE ... SET votos = votos + 1`)  
-- **Gestión de Conexiones:** Uso de un Connection Pool para optimizar el rendimiento y la estabilidad del servidor ante múltiples peticiones simultáneas  
+| Tecnología | Responsabilidad |
+| --- | --- |
+| Node.js | Entorno de ejecución |
+| Express | Rutas y recepción de formularios |
+| EJS | Renderizado de vistas HTML |
+| PostgreSQL | Persistencia de temas y votos |
+| pg | Consultas parametrizadas y pool de conexiones |
+| CSS | Estilos de la interfaz |
 
-## 🚀 Instalación y Configuración
+El proyecto utiliza el patrón Modelo-Vista-Controlador (MVC).
+
+```mermaid
+flowchart TD
+    U[Navegador] --> R[Rutas Express]
+    R --> C[Controlador]
+    C --> M[Modelo]
+    M --> P[(PostgreSQL)]
+    C --> V[Vistas EJS]
+    V --> U
+```
+
+## Estructura
+
+```text
+CRUDJS/
+├── app.js
+├── config/db.js
+├── controllers/temaController.js
+├── models/temaModels.js
+├── routes/temaRoutes.js
+├── views/
+│   ├── temas.ejs
+│   └── editar.ejs
+├── public/css/style.css
+├── .env.example
+├── package.json
+└── package-lock.json
+```
+
+## Instalación
+
+Requisitos: Node.js 24 recomendado (se utiliza loadEnvFile para cargar la configuración), npm, Git y PostgreSQL en funcionamiento.
+
+```bash
+git clone https://github.com/victornuneez/CRUDJS.git
+cd CRUDJS
+npm ci
+```
+
 ### Configurar PostgreSQL
+
+Desde una conexión administrativa a PostgreSQL, ejecutar:
+
 ```sql
-CREATE DATABASE Cursos_db;
-CREATE TABLE Temas (
+CREATE DATABASE cursos_db;
+```
+
+Conectarse a la nueva base de datos antes de ejecutar la siguiente consulta (por ejemplo, con `\c cursos_db` en psql o abriendo una conexión a esa base en DBeaver):
+
+```sql
+CREATE TABLE IF NOT EXISTS temas (
     id SERIAL PRIMARY KEY,
     titulo VARCHAR(255) NOT NULL,
     enlace TEXT NOT NULL,
-    votos INT DEFAULT 0
+    votos INTEGER NOT NULL DEFAULT 0
 );
-
 ```
 
-### Instalar dependencias
+### Variables de entorno
 
-```
-npm install express ejs pg
+Copiar .env.example a .env en la raíz del proyecto y completar la contraseña y el usuario de tu instalación:
 
+```env
+PGHOST=127.0.0.1
+PGPORT=5432
+PGUSER=postgres
+PGPASSWORD=tu_contrasenha_local
+PGDATABASE=cursos_db
+PORT=3000
 ```
 
-### Iniciar Servidor
+Si ya existe una base de datos con los temas, indicar su nombre exacto en PGDATABASE. No publicar el archivo .env. Si las credenciales anteriores del repositorio continúan en uso, cambiarlas.
 
+### Ejecutar
+
+```bash
+npm start
 ```
-node app.js
+
+Para desarrollo con recarga automática:
+
+```bash
+npm run dev
 ```
+
+Abrir http://localhost:3000/temas. El servidor comprueba que puede acceder a la tabla antes de escuchar peticiones.
+
+## Rutas
+
+| Método | Ruta | Operación |
+| --- | --- | --- |
+| GET | /temas | Listado y ranking |
+| POST | /temas/crear | Crear tema |
+| GET | /temas/editar/:id | Formulario de edición |
+| POST | /temas/editar/:id | Actualizar tema |
+| POST | /temas/votar/:id | Incrementar votos |
+| POST | /temas/eliminar/:id | Eliminar tema |
+
+Las operaciones de escritura utilizan POST. El controlador valida los datos y responde con 400 si son inválidos o 404 si el tema no existe.
+
+## Comprobaciones manuales
+
+1. Crear un tema con un título y enlace válido.
+2. Votar y comprobar que se actualiza el ranking.
+3. Editar el título y enlace.
+4. Eliminar el tema de prueba.
+5. Comprobar que se rechazan identificadores inválidos y enlaces con protocolos no permitidos.
+
+## Alcance
+
+Proyecto académico de ejecución local. No incorpora autenticación ni restricciones de votos por usuario. No incluye pruebas automatizadas ni se considera preparado para producción.
