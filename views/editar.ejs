@@ -1,19 +1,22 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Editar Tema</title>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
     <h1>Editar el tema</h1>
     <form action="/temas/editar/<%= tema.id %>" method="POST">
 
-        <label>Nombre del Tema:</label><br>
-        <input type="text" name="titulo" value="<%= tema.titulo %>" required>
+        <label for="titulo">Nombre del Tema:</label><br>
+        <input type="text" name="titulo" id="titulo" maxlength="255" value="<%= tema.titulo %>" required>
 
         <br><br>
 
-        <label>Enlace (URL):</label><br>
-        <input type="url" name="enlace" value="<%= tema.enlace %>" required>
+        <label for="enlace">Enlace (URL):</label><br>
+        <input type="url" name="enlace" id="enlace" value="<%= tema.enlace %>" required>
         
         <br><br>
 
