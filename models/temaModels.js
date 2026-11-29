@@ -6,7 +6,7 @@ const pool = require('../config/db');
 // Funcion para obtener todos los temas.
 const obtenerTodos = async () => {
     // Ejecutamos una consulta SQL mediante pool.query(), con await (palabra reservada JavaScript) le dice a la funcion que espere que la base de datos responda antes de seguir.
-    const res = await pool.query('SELECT * FROM Temas ORDER BY votos DESC');
+    const res = await pool.query('SELECT * FROM Temas ORDER BY votos DESC, id ASC');
     return res.rows; // Retornamos las filas que devolvio la base de datos.(Objetos JavaScript)
 };
 
@@ -15,7 +15,8 @@ const obtenerTodos = async () => {
 const votarTema = async (id) => {
     // Con SET indicamos que valores queremos cambiar.
     const sql = 'UPDATE Temas SET votos = votos + 1 WHERE id = $1';
-    await pool.query(sql, [id]);
+    const res = await pool.query(sql, [id]);
+    return res.rowCount > 0;
 };
 
 
@@ -37,14 +38,16 @@ const crearTema = async (titulo, enlace) => {
 // Funcion para actualizar el titulo y el enlace de un tema por su id.
 const actualizarTema = async (id, titulo, nuevoEnlace) => {
     const sql = 'UPDATE Temas SET titulo = $1, enlace = $2 WHERE id = $3';
-    await pool.query(sql, [titulo, nuevoEnlace, id]);
+    const res = await pool.query(sql, [titulo, nuevoEnlace, id]);
+    return res.rowCount > 0;
 };
 
 
 // Funcion para eliminar un tema por su id 
 const eliminarTema = async (id) => {
     const sql = 'DELETE FROM Temas WHERE id = $1';
-    await pool.query(sql, [id]);
+    const res = await pool.query(sql, [id]);
+    return res.rowCount > 0;
 };
 
 
