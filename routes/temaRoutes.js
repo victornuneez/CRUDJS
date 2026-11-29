@@ -20,9 +20,9 @@ router.get('/', listarTemas); // app.use('/temas', temaRoutes) es la puerta, rou
 
 router.post('/crear', agregarTema);
 
-router.get('/votar/:id', votar);
+router.post('/votar/:id', votar);
 
-router.get('/eliminar/:id', eliminar);
+router.post('/eliminar/:id', eliminar);
 
 router.get('/editar/:id', mostrarFormularioEditar);
 
