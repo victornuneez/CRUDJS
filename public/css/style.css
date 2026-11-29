@@ -10,3 +10,8 @@
         .votos-tag { background: #fff3e0; color: #e67e22; padding: 5px 12px; border-radius: 20px; font-weight: bold; font-size: 0.9em; margin-right: 15px; }
         .acciones button { padding: 8px 12px; border-radius: 8px; border: none; cursor: pointer; margin-left: 5px; transition: transform 0.2s; }
         .acciones button:hover { transform: scale(1.1); }
+
+.acciones { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.acciones form { display: inline; margin: 0; }
+.acciones .btn-editar { padding: 8px 12px; border-radius: 8px; }
+@media (max-width: 600px) { li { flex-wrap: wrap; gap: 8px; } }
